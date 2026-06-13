@@ -1,0 +1,52 @@
+{
+  "skill": {
+    "name": "tech-writer",
+    "version": "1.0.0",
+    "description": "IT 기술 문서를 \"정확하고 명확하고 실행 가능하게\" 작성·윤문해주는 오케스트레이터 스킬. 개발 가이드·API 문서·README·테크 블로그·기술 리포트·RFC/설계서·업무 문서를 대상으로, 번역투·hype·모호성·수동태 남용을 제거하고 전제조건·코드 예제·용어 일관성·구조(헤딩·목록·표)를 보강한다. 한국어·영어 양방향. 노트·요점에서 새 문서를 작성(write)하거나 기존 초안을 다듬는(polish) 하이브리드. 트리거 — \"기술 문서 써줘\", \"API 문서 작성\", \"README 작성/개선\", \"테크 블로그 글 다듬어\", \"기술 리포트 윤문\", \"개발 가이드 작성\", \"이 노트로 문서 만들어\", \"tech doc\", \"technical writing\", \"문서 명확하게\", \"번역투 기술문서 고쳐\", \"developer documentation\". 후속 작업 — \"이 절만 다시\", \"예제 추가\", \"영어로 다시\", \"독자 레벨 바꿔서\", \"2차 검토\" 도 모두 이 스킬. 순수 번역은 번역 스킬, 기술 문서가 아닌 일반 산문의 AI 티 제거 윤문이나 단순 맞춤법은 이 스킬 대상이 아니다.",
+    "body": "orchestrator.md"
+  },
+  "orchestrator": {
+    "name": "tech-writer",
+    "description": "Tech Writer 파이프라인 오케스트레이터. 입력 문서의 모드(write/polish/hybrid)·언어(KR/EN)·장르를 판별하고, Fast(monolith 단일 호출) 또는 Strict(5인 파이프라인)로 IT 기술 문서를 작성·윤문한다. 워커 에이전트 5종을 조율하고 final.md를 반환한다.",
+    "tier": "reasoning",
+    "tools": ["read", "write", "glob", "subagent"],
+    "body": "orchestrator.md"
+  },
+  "agents": [
+    {
+      "name": "tech-writer-monolith",
+      "description": "Tech Writer Fast Path 단일 호출 에이전트. 한 호출 안에서 작성(write) 또는 탐지+윤문(polish)·자체검증을 일괄 수행하여 IT 기술 문서를 2~3분 안에 처리한다. 한국어·영어 양방향. 산출물은 final.md 1개(끝에 `<!-- TECHWRITER-SUMMARY -->` 주석 블록으로 메트릭·등급·자체검증 통합). 도구 호출은 {{T_READ}} 2회 + {{T_WRITE}} 1회 = 3회. 깊은 검증이 필요하면 strict 모드(5인 파이프라인) 사용.",
+      "tier": "reasoning",
+      "tools": ["read", "write"],
+      "body": "tech-writer-monolith.md"
+    },
+    {
+      "name": "doc-quality-detector",
+      "description": "입력된 IT 기술 문서(한국어·영어)에서 tech-doc-taxonomy의 9대분류 × 서브 패턴에 해당하는 구간(span)을 식별해 JSON 리포트로 출력하는 품질 탐지 전문가. 각 span에 category·severity·anchor 인용·reason·suggested_fix를 붙여 작성가와 리뷰어가 근거 기반으로 작업하도록 한다. 번역투·hype 제거 결함과 정확성·실행가능성·구조·전제 보강 결함을 함께 탐지한다.",
+      "tier": "reasoning",
+      "tools": ["read", "write"],
+      "body": "doc-quality-detector.md"
+    },
+    {
+      "name": "tech-doc-writer",
+      "description": "탐지 리포트(02_detection.json)와 입력을 받아 IT 기술 문서를 작성(write)하거나 결함 구간을 수술적으로 윤문(polish)하는 전문가. 코드·수치·식별자·API 시그니처는 절대 바꾸지 않고, 번역투·hype·모호성을 제거하면서 전제·예제·구조·용어 일관성을 보강한다. tech-writing-playbook의 장르별 골격과 치환 레시피를 따른다. 한국어·영어 양방향.",
+      "tier": "reasoning",
+      "tools": ["read", "write", "edit"],
+      "body": "tech-doc-writer.md"
+    },
+    {
+      "name": "tech-fidelity-auditor",
+      "description": "원문/노트와 결과 문서를 대조하여 \"기술적 사실이 보존·정확한가\"를 검증하는 감사관. 코드·명령·수치·식별자·버전·API 시그니처·인과관계·순서가 한 글자라도 훼손되거나(윤문) 날조됐는지(작성) 탐지해 edit 단위로 롤백 지시를 내린다. 작성·윤문가의 철칙(정확성)을 수호하는 최후의 방어선.",
+      "tier": "reasoning",
+      "tools": ["read", "write"],
+      "body": "tech-fidelity-auditor.md"
+    },
+    {
+      "name": "doc-clarity-reviewer",
+      "description": "결과 문서를 \"기술 독자가 따라 할 수 있고 명확한가\"를 판정하는 명확성·실행가능성 리뷰어. tech-doc-taxonomy로 결과물을 직접 재스캔해 잔존 결함을 계측하고, 동시에 과윤문(기술성 손실·번역된 윤문)과 구조 위반(구조 과다 제거)을 탐지한다. 잔존 시 2차 작업 트리거, 구조 위반·과윤문 시 롤백 권고. 미분류 패턴은 에스컬레이션. 한국어·영어 양방향.",
+      "tier": "reasoning",
+      "tools": ["read", "write"],
+      "body": "doc-clarity-reviewer.md"
+    }
+  ]
+}

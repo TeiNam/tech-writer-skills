@@ -1,0 +1,26 @@
+{
+  "id": "claude",
+  "label": "Claude Code",
+  "model": "opus",
+  "tokens": {
+    "T_READ": "Read",
+    "T_WRITE": "Write",
+    "T_EDIT": "Edit",
+    "T_GLOB": "Glob",
+    "T_AGENT": "Agent",
+    "T_BASH": "Bash",
+    "T_SUBAGENT": "Agent",
+    "SKILL_DIR": "${CLAUDE_SKILL_DIR}",
+    "AGENTS_INSTALL_DIR": "~/.claude/agents/",
+    "SKILL_INSTALL_DIR": "~/.claude/skills/tech-writer/",
+    "SKILL_RESOURCE_URI": "file://~/.claude/skills/tech-writer/SKILL.md",
+    "PROVIDER": "Claude Code"
+  },
+  "toolMap": {
+    "read": "Read",
+    "write": "Write",
+    "edit": "Edit",
+    "glob": "Glob",
+    "subagent": "Agent"
+  }
+}

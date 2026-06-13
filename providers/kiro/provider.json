@@ -1,0 +1,26 @@
+{
+  "id": "kiro",
+  "label": "Kiro CLI",
+  "model": null,
+  "tokens": {
+    "T_READ": "read",
+    "T_WRITE": "write",
+    "T_EDIT": "write",
+    "T_GLOB": "glob",
+    "T_AGENT": "subagent",
+    "T_BASH": "shell",
+    "T_SUBAGENT": "subagent",
+    "SKILL_DIR": "~/.kiro/skills/tech-writer",
+    "AGENTS_INSTALL_DIR": "~/.kiro/agents/",
+    "SKILL_INSTALL_DIR": "~/.kiro/skills/tech-writer/",
+    "SKILL_RESOURCE_URI": "file://~/.kiro/skills/tech-writer/SKILL.md",
+    "PROVIDER": "Kiro CLI"
+  },
+  "toolMap": {
+    "read": "read",
+    "write": "write",
+    "edit": "write",
+    "glob": "glob",
+    "subagent": "subagent"
+  }
+}

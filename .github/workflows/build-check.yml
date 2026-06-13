@@ -1,0 +1,22 @@
+name: build-check
+
+# dist/ 는 빌드 산출물(커밋 대상)이다. core/ 또는 providers/ 만 고치고
+# 재빌드를 잊으면 dist 가 소스와 어긋난다. PR·push 마다 이를 검증한다.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  dist-drift:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      # 디스크를 건드리지 않고 메모리 빌드 결과를 커밋된 dist 와 대조한다.
+      # drift(내용 불일치·누락·stale)가 있으면 비0 종료해 CI 를 실패시킨다.
+      - name: dist 최신 여부 검증
+        run: node scripts/build.mjs --check
